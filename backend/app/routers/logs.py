@@ -15,9 +15,9 @@ from app.routers.log_query_routes import (
 )
 from app.schemas.logs import LogBatchCreate, LogBatchResponse, LogCreate, LogResponse
 
-router = APIRouter(prefix="/logs", tags=["logs"])
-router.include_router(log_ingestion_router)
-router.include_router(log_query_router)
+router = APIRouter(tags=["logs"])
+router.include_router(log_ingestion_router, prefix="/logs")
+router.include_router(log_query_router, prefix="/logs")
 
 __all__ = [
     "LogBatchCreate",

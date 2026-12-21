@@ -1,4 +1,6 @@
 import { CheckCircleIcon, HandThumbDownIcon, HandThumbUpIcon, PencilSquareIcon } from '@heroicons/react/24/outline';
+import { Link } from '@tanstack/react-router';
+import { useId } from 'react';
 import { Button, Select, Textarea } from '../../components/ui';
 import type { Dataset } from '../../types';
 
@@ -37,6 +39,7 @@ export function TracePromoteModal({
     onClose,
     onPromote,
 }: TracePromoteModalProps) {
+    const datasetSelectId = useId();
     if (!open) return null;
 
     return (
@@ -62,19 +65,28 @@ export function TracePromoteModal({
                         <div className="text-xs text-rose-500 font-bold bg-rose-500/10 rounded-md p-3">{actionError}</div>
                     )}
                     {actionSuccess && (
-                        <div className="text-xs text-emerald-500 font-bold bg-emerald-500/10 rounded-md p-3 flex items-center gap-2">
+                        <div role="status" className="text-xs text-emerald-500 font-bold bg-emerald-500/10 rounded-md p-3 flex items-center gap-2">
                             <CheckCircleIcon className="w-4 h-4" /> {actionSuccess}
+                            {selectedDatasetId && (
+                                <Link
+                                    to="/datasets/$datasetId"
+                                    params={{ datasetId: selectedDatasetId }}
+                                    className="ml-auto underline"
+                                >
+                                    View Dataset
+                                </Link>
+                            )}
                         </div>
                     )}
 
                     <div>
-                        <label className="block text-[11px] font-medium text-text-muted mb-2">Select Dataset</label>
+                        <label htmlFor={datasetSelectId} className="block text-[11px] font-medium text-text-muted mb-2">Select Dataset</label>
                         {datasetsError && (
                             <div role="alert" className="mb-3 rounded-md bg-rose-500/10 p-3 text-xs font-medium text-rose-500">
                                 {datasetsError}
                             </div>
                         )}
-                        <Select value={selectedDatasetId || ''} onChange={(event) => onSelectDataset(event.target.value)}>
+                        <Select id={datasetSelectId} value={selectedDatasetId || ''} onChange={(event) => onSelectDataset(event.target.value)} disabled={isPromoting || !!actionSuccess}>
                             <option value="">Choose a dataset...</option>
                             {datasets.map((dataset) => (
                                 <option key={dataset.id} value={dataset.id}>{dataset.name}</option>
@@ -104,12 +116,12 @@ export function TracePromoteModal({
                     )}
 
                     <div className="flex gap-4 pt-2">
-                        <Button variant="secondary" className="flex-1" onClick={onClose}>
-                            Cancel
+                        <Button variant="secondary" className="flex-1" onClick={onClose} disabled={isPromoting}>
+                            {actionSuccess ? 'Close' : 'Cancel'}
                         </Button>
                         <Button
                             onClick={onPromote}
-                            disabled={isPromoting || !selectedDatasetId}
+                            disabled={isPromoting || !!actionSuccess || !selectedDatasetId}
                             variant={actionType === 'good' ? 'success' : actionType === 'correct' ? 'secondary' : 'danger'}
                             className="flex-1"
                         >

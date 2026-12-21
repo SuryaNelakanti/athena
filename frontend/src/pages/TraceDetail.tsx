@@ -49,6 +49,8 @@ const TraceDetail: React.FC<TraceDetailProps> = ({ trace, onClose, onOpenTrace }
     useEffect(() => {
         let active = true;
         setDatasetsError(null);
+        setDatasets([]);
+        setSelectedDatasetId(null);
         api.getDatasets(trace.project_id)
             .then((items) => {
                 if (active) setDatasets(items);
@@ -105,11 +107,6 @@ const TraceDetail: React.FC<TraceDetailProps> = ({ trace, onClose, onOpenTrace }
                     ? 'Added with correction!'
                     : 'Added as anti-pattern!';
             setActionSuccess(successMsg);
-
-            setTimeout(() => {
-                setShowCorrectModal(false);
-                setActionSuccess(null);
-            }, 1500);
         } catch (e: unknown) {
             setActionError(getErrorMessage(e, 'Failed to add to dataset'));
         } finally {

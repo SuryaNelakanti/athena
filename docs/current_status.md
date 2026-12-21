@@ -4,6 +4,13 @@ This file summarizes what is implemented in the current repo vs. the intended di
 
 ---
 
+## Render Free demo and workflow fixes
+
+- The Docker build serves compiled CSS and a password-protected dashboard with the API under /api. The Render Blueprint uses disposable storage. See README for the demo and local volume options.
+- The log router loads with current FastAPI. Trace promotion links to the destination dataset, which can open a preselected experiment and take the user to its detail page.
+- Runs read the dataset revision pinned by their experiment version. The isolated mock API regression checks that later rows stay excluded. The Chrome regression covers promotion through result inspection with mocked responses.
+- Run backend/check_hosted.py after a frontend production build with VITE_API_BASE_URL=/api to check access and routing.
+
 ## What exists today (repo reality)
 
 ### Frontend (Athena app)

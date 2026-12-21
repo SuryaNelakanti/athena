@@ -264,6 +264,11 @@ const Layout: React.FC<LayoutProps> = ({
 
       {/* Main Content */}
       <main className="flex-1 flex flex-col min-w-0 overflow-hidden bg-app p-2">
+        {window.location.hostname.endsWith('.onrender.com') && (
+          <aside className="shrink-0 px-3 pb-2 text-xs text-text-muted" role="note">
+            Temporary demo. Data resets when this service sleeps or restarts. Use mock data only.
+          </aside>
+        )}
         <div className="flex-1 overflow-hidden bg-canvas rounded-lg border border-border-hairline shadow-sm">
           <div key={location.pathname} className="h-full animate-soft-in">
             {children}

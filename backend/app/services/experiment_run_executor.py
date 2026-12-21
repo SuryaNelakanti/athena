@@ -32,6 +32,7 @@ from app.services.scorer_service import ScorerService
 class PreparedExperimentRun:
     run: ExperimentRunModel
     experiment: ExperimentModel
+    dataset_version_pinned: int
     config: ExperimentRunConfig
 
 
@@ -65,7 +66,7 @@ class ExperimentRunExecutor:
 
             rows = await DatasetService(session).list_rows(
                 prepared.experiment.dataset_id,
-                at_version=prepared.run.dataset_version_pinned,
+                at_version=prepared.dataset_version_pinned,
                 row_kind="eval",
             )
             await ExperimentRunExecutor._mark_run_started(session, prepared.run, len(rows))
@@ -96,7 +97,12 @@ class ExperimentRunExecutor:
         except ExperimentRunConfigurationError as error:
             await ExperimentRunExecutor._fail_run(session, run, str(error))
             return None
-        return PreparedExperimentRun(run=run, experiment=experiment, config=config)
+        return PreparedExperimentRun(
+            run=run,
+            experiment=experiment,
+            dataset_version_pinned=version.dataset_version_pinned,
+            config=config,
+        )
 
     @staticmethod
     async def _mark_run_started(

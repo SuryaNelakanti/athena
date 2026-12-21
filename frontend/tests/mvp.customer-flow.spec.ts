@@ -114,6 +114,35 @@ test('review queue promotes to dataset and dataset rows update', async ({ page }
   await expect(page.getByText('New refund prompt')).toBeVisible();
 });
 
+test('runs an experiment on a dataset populated by a log trace', async ({ page }) => {
+  const dataset = seedDatasets[0];
+  await page.goto('/logs');
+  await page.getByText(seedLogs[1].message).click();
+  await page.getByRole('button', { name: 'Correct', exact: true }).click();
+  await page.getByLabel('Select Dataset').selectOption(dataset.id);
+  await page.getByPlaceholder('Enter the correct expected output...').fill('Escalate for refund approval.');
+  await page.getByRole('button', { name: 'Add Corrected' }).click();
+  await page.getByRole('link', { name: 'View Dataset' }).click();
+
+  await expect(page.getByRole('heading', { name: dataset.name })).toBeVisible();
+  await expect(page.getByText('Escalate for refund approval.')).toBeVisible();
+  await page.getByRole('button', { name: 'New Experiment' }).click();
+
+  const modal = modalByTitle(page, 'New Experiment');
+  await expect(modal.getByRole('combobox')).toHaveValue(dataset.id);
+  await modal.getByPlaceholder('e.g. GPT-4o Evaluation').fill('Refund approval evaluation');
+  await modal.getByRole('button', { name: 'Create', exact: true }).click();
+
+  await expect(page.getByRole('heading', { name: 'Refund approval evaluation' })).toBeVisible();
+  await page.getByRole('button', { name: 'New Version' }).click();
+  await modalByTitle(page, 'New Version').getByRole('button', { name: 'Create', exact: true }).click();
+  await page.getByRole('button', { name: 'Run Version' }).click();
+  await page.getByPlaceholder('Search inputs, outputs, expected...').fill('Escalate for refund approval.');
+  await page.getByRole('button', { name: /Customer charged twice for seat add-on/ }).click();
+  await expect(page.getByText('Escalate for refund approval.', { exact: true })).toBeVisible();
+  await expect(page.getByText(/Auto output/)).toBeVisible();
+});
+
 test('experiments run, compare, and share results', async ({ page }) => {
   await page.goto('/experiments');
   await page.getByText(seedExperiments[0].name).click();

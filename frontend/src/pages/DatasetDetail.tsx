@@ -149,6 +149,16 @@ const DatasetDetail = () => {
                     actions={activeTab !== 'history' && (
                         <div className="flex items-center gap-2">
                             <Button
+                                onClick={() => navigate({
+                                    to: '/experiments',
+                                    search: { dataset_id: dataset.id },
+                                })}
+                                variant="secondary"
+                                size="sm"
+                            >
+                                <BeakerIcon className="w-4 h-4" /> New Experiment
+                            </Button>
+                            <Button
                                 onClick={() => setShowPromptTest(true)}
                                 variant="secondary"
                                 size="sm"

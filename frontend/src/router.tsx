@@ -55,6 +55,9 @@ const experimentsRoute = createRoute({
     getParentRoute: () => rootRoute,
     path: '/experiments',
     component: lazyRouteComponent(() => import('./pages/ExperimentList')),
+    validateSearch: (search: Record<string, unknown>): { dataset_id?: string } => ({
+        dataset_id: optionalSearchString(search, 'dataset_id'),
+    }),
 });
 
 const experimentDetailRoute = createRoute({

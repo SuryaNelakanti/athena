@@ -3,6 +3,19 @@ Athena is an AI proxy + observability + evaluation platform with a closed-loop w
 
 
 
+## Render Free demo
+
+[Deploy Athena on Render](https://render.com/deploy?repo=https://github.com/SuryaNelakanti/athena/tree/athena-render-free)
+
+Use the Free web service in the Blueprint. Once healthy, open the service URL and sign in as **athena** with the generated **ATHENA_PASSWORD** from Render → Environment. Keep both generated secrets private. The hosted build serves the dashboard and API together. Health checks use /healthz. API clients use /api as their base path with HTTP Basic credentials or the X-Athena-Access password header when Authorization is already in use.
+
+This is a single trusted operator demo. Anyone with the password has full workspace access. Use the mock provider and synthetic inputs only. Render Free clears local SQLite data on spin-down, restarts and redeploys. Automatic deploys are off. Never rely on a pending job surviving shutdown.
+
+Try a mock chat in Playgrounds, open its trace from Logs, promote it to a dataset, then choose New Experiment from that dataset. Create a version, run it and inspect the result. Later dataset edits require a new version.
+
+For persistent local operation, set distinct random ATHENA_PASSWORD (20+ characters) and ATHENA_PROVIDER_KEY_SECRET (32+ characters) in a root .env file and run docker compose up --build -d. Open http://127.0.0.1:8000. Back up the named volume and key together. Keep the service on loopback unless behind HTTPS.
+
+
 ## SDKs
 Minimal Python and TypeScript SDKs live under `sdk/`. See `sdk/README.md` for setup, retry/backoff, and streaming usage.
 
@@ -46,8 +59,8 @@ npm run dev
 ### Option 2: Run Backend Only
 ```bash
 cd backend
-# Install dependencies if needed (fastapi uvicorn)
-python -m uvicorn main:app --reload
+python -m pip install -r requirements.txt
+python -m uvicorn app.main:app --reload
 ```
 Server runs on `http://localhost:8000`.
 

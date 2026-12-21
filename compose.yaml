@@ -1,0 +1,13 @@
+services:
+  athena:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      ATHENA_PASSWORD: ${ATHENA_PASSWORD:?Set ATHENA_PASSWORD}
+      ATHENA_PROVIDER_KEY_SECRET: ${ATHENA_PROVIDER_KEY_SECRET:?Set ATHENA_PROVIDER_KEY_SECRET}
+    volumes:
+      - athena-data:/data
+volumes:
+  athena-data:

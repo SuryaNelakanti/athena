@@ -29,3 +29,10 @@ dist-ssr
 *cache
 
 package-lock.json
+
+.env
+.venv/
+*.db
+*.db-*
+!frontend/package-lock.json
+test-results/

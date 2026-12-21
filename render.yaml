@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: athena-demo
+    runtime: docker
+    plan: free
+    autoDeployTrigger: off
+    healthCheckPath: /healthz
+    envVars:
+      - key: ATHENA_PASSWORD
+        generateValue: true
+      - key: ATHENA_PROVIDER_KEY_SECRET
+        generateValue: true

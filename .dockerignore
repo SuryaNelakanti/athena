@@ -1,0 +1,16 @@
+**
+!frontend/
+!frontend/src/
+!frontend/src/**
+!frontend/*.json
+!frontend/*.cjs
+!frontend/vite.config.ts
+!frontend/index.html
+!backend/
+!backend/app/
+!backend/app/**
+!backend/hosted.py
+!backend/requirements.txt
+**/__pycache__/
+**/.env*
+**/*.db*

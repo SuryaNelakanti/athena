@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useNavigate } from '@tanstack/react-router';
+import { useNavigate, useSearch } from '@tanstack/react-router';
 import { api } from '../lib/api';
 import { getErrorMessage } from '../lib/errors';
 import { Dataset, Experiment } from '../types';
@@ -10,6 +10,7 @@ import { useProject } from '../contexts/ProjectContext';
 
 const ExperimentList: React.FC = () => {
     const navigate = useNavigate();
+    const { dataset_id: preselectedDatasetId } = useSearch({ from: '/experiments' });
     const { currentProject } = useProject();
     const projectId = currentProject?.id || '';
     const [experiments, setExperiments] = useState<Experiment[]>([]);
@@ -17,8 +18,16 @@ const ExperimentList: React.FC = () => {
     const [loading, setLoading] = useState(true);
     const [showCreateModal, setShowCreateModal] = useState(false);
     const [newExperiment, setNewExperiment] = useState({ name: '', dataset_id: '' });
+    const [isCreating, setIsCreating] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [loadError, setLoadError] = useState<string | null>(null);
+
+    useEffect(() => {
+        if (!preselectedDatasetId) return;
+        setNewExperiment({ name: '', dataset_id: preselectedDatasetId });
+        setError(null);
+        setShowCreateModal(true);
+    }, [preselectedDatasetId]);
 
     useEffect(() => {
         if (!projectId) return;
@@ -43,21 +52,39 @@ const ExperimentList: React.FC = () => {
         }
     };
 
-    const handleCreateExperiment = async () => {
-        if (!newExperiment.name.trim() || !newExperiment.dataset_id) return;
+    const canCreate = !!projectId && !!newExperiment.name.trim()
+        && datasets.some(dataset => dataset.id === newExperiment.dataset_id && dataset.project_id === projectId);
+
+    const handleCloseCreateModal = () => {
+        if (isCreating) return;
+        setShowCreateModal(false);
+        setNewExperiment({ name: '', dataset_id: '' });
         setError(null);
+        if (preselectedDatasetId) {
+            void navigate({ to: '/experiments', search: {}, replace: true });
+        }
+    };
+
+    const handleCreateExperiment = async () => {
+        if (isCreating || !canCreate) return;
+        setError(null);
+        setIsCreating(true);
         try {
-            await api.createExperiment({
-                name: newExperiment.name,
+            const experiment = await api.createExperiment({
+                name: newExperiment.name.trim(),
                 dataset_id: newExperiment.dataset_id,
                 project_id: projectId,
                 summary: { avg_score: 0 }
             });
-            setNewExperiment({ name: '', dataset_id: '' });
-            setShowCreateModal(false);
-            loadExperiments();
+            await navigate({
+                to: '/experiments/$experimentId',
+                params: { experimentId: experiment.id },
+                replace: !!preselectedDatasetId,
+            });
         } catch (e: unknown) {
             setError(getErrorMessage(e, 'Failed to create experiment'));
+        } finally {
+            setIsCreating(false);
         }
     };
 
@@ -115,14 +142,14 @@ const ExperimentList: React.FC = () => {
                 open={showCreateModal}
                 title="New Experiment"
                 description="Create an experiment run across a dataset."
-                onClose={() => setShowCreateModal(false)}
+                onClose={handleCloseCreateModal}
                 footer={
                     <div className="flex items-center justify-end gap-2">
-                        <Button variant="secondary" size="sm" onClick={() => setShowCreateModal(false)}>
+                        <Button variant="secondary" size="sm" onClick={handleCloseCreateModal} disabled={isCreating}>
                             Cancel
                         </Button>
-                        <Button variant="primary" size="sm" onClick={handleCreateExperiment}>
-                            Create
+                        <Button variant="primary" size="sm" onClick={handleCreateExperiment} disabled={!canCreate || isCreating}>
+                            {isCreating ? 'Creating...' : 'Create'}
                         </Button>
                     </div>
                 }
