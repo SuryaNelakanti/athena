@@ -18,7 +18,7 @@ export type DashboardStats = {
 
 export const buildDashboardLogsQuery = (projectId: string, now = Date.now()): string => {
   const sinceMs = now - 24 * 60 * 60 * 1000;
-  return `from project_logs(project_id="${projectId}") select timestamp, latency_ms, cost, status filter timestamp >= ${sinceMs} sort timestamp asc limit 5000`;
+  return `from project_logs(project_id="${projectId}") select timestamp, latency_ms, cost, status filter timestamp >= ${sinceMs} sort timestamp desc limit 5000`;
 };
 
 const optionalNumber = (value: unknown): number | undefined =>
@@ -73,13 +73,14 @@ export const calculateDashboardStats = (logs: DashboardLogRow[]): DashboardStats
 };
 
 export const buildRequestChartData = (logs: DashboardLogRow[], now = Date.now()) => {
-  const start = new Date(now - 24 * 60 * 60 * 1000);
+  const hourMs = 60 * 60 * 1000;
+  const since = now - 24 * hourMs;
+  const start = new Date(since);
   start.setMinutes(0, 0, 0);
   const bucketStartMs = start.getTime();
   const buckets: { name: string; requests: number; latencies: number[] }[] = [];
 
-  for (let index = 0; index < 24; index += 1) {
-    const timestamp = bucketStartMs + index * 60 * 60 * 1000;
+  for (let timestamp = bucketStartMs; timestamp <= now; timestamp += hourMs) {
     const name = new Date(timestamp).toLocaleTimeString([], {
       hour: '2-digit',
       minute: '2-digit',
@@ -89,8 +90,8 @@ export const buildRequestChartData = (logs: DashboardLogRow[], now = Date.now())
 
   logs.forEach((log) => {
     const timestamp = log.timestamp;
-    if (!timestamp) return;
-    const bucketIndex = Math.floor((timestamp - bucketStartMs) / (60 * 60 * 1000));
+    if (timestamp === undefined || timestamp < since || timestamp > now) return;
+    const bucketIndex = Math.floor((timestamp - bucketStartMs) / hourMs);
     if (bucketIndex < 0 || bucketIndex >= buckets.length) return;
     buckets[bucketIndex].requests += 1;
     if (typeof log.latency_ms === 'number') {
@@ -101,7 +102,7 @@ export const buildRequestChartData = (logs: DashboardLogRow[], now = Date.now())
   return buckets.map((bucket) => ({
     name: bucket.name,
     requests: bucket.requests,
-    latency: percentile(bucket.latencies, 0.95),
+    latency: bucket.latencies.length ? percentile(bucket.latencies, 0.95) : null,
   }));
 };
 

@@ -45,9 +45,8 @@ async def test_experiment_runs_against_pinned_promoted_row(tmp_path, monkeypatch
                 "/experiments/",
                 json={"name": "Replay", "project_id": "proj_default", "dataset_id": dataset["id"]},
             )).raise_for_status().json()
-            model = (await client.post(
-                "/models", json={"provider": "mock", "model_id": "mock-model-v1"}
-            )).raise_for_status().json()
+            models = (await client.get("/models")).raise_for_status().json()
+            model = next(model for model in models if model["provider"] == "mock" and model["model_id"] == "mock-model-v1")
             versions_path = f"/experiments/{experiment['id']}/versions"
             version = (await client.post(
                 versions_path, json={"model_registry_id": model["id"]}

@@ -30,6 +30,7 @@ export function extractExpected(value: unknown): string {
   if (typeof value === 'string') return value;
   const record = asRecord(value);
   if (!record) return '';
+  if (Array.isArray(record.choices)) return extractOutputText(record);
   return firstTextField(record, ['answer', 'expected', 'text', 'content', 'response'])
     ?? JSON.stringify(value)
     ?? '';

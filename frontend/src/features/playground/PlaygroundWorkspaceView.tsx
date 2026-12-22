@@ -80,7 +80,7 @@ export function PlaygroundWorkspaceView({
       />
 
       <div className="flex-1 overflow-y-auto">
-        <div className="grid grid-cols-1 xl:grid-cols-[320px,1fr] gap-6 px-6 py-6">
+        <div className="grid grid-cols-1 xl:grid-cols-[300px_minmax(0,1fr)] gap-6 px-6 py-6">
           {workspaceDataError && (
             <div role="alert" className="xl:col-span-2 flex items-center justify-between gap-3 rounded-lg border border-rose-500/30 bg-rose-500/5 px-4 py-3 text-sm text-rose-500">
               <span>{workspaceDataError}</span>
@@ -95,11 +95,11 @@ export function PlaygroundWorkspaceView({
             </div>
           )}
           <PlaygroundSidebar {...sidebar} />
-          <main className="space-y-6">
+          <div className="min-w-0 space-y-6 max-xl:row-start-1">
             <PlaygroundPromptCard {...prompt} />
             <PlaygroundVariantGrid {...variantGrid} />
             <RunComparisonPanel {...comparison} />
-          </main>
+          </div>
         </div>
       </div>
 

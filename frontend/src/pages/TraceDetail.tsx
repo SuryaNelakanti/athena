@@ -31,6 +31,8 @@ interface TraceDetailProps {
 const TraceDetail: React.FC<TraceDetailProps> = ({ trace, onClose, onOpenTrace }) => {
     const [selectedSpan, setSelectedSpan] = useState<Span>(trace.root_span);
     const [datasets, setDatasets] = useState<Dataset[]>([]);
+    const [datasetsLoading, setDatasetsLoading] = useState(true);
+    const [datasetName, setDatasetName] = useState('');
     const [datasetsError, setDatasetsError] = useState<string | null>(null);
     const [isPromoting, setIsPromoting] = useState(false);
     const [reviewNotice, setReviewNotice] = useState<{ message: string; kind: 'success' | 'error' } | null>(null);
@@ -48,6 +50,7 @@ const TraceDetail: React.FC<TraceDetailProps> = ({ trace, onClose, onOpenTrace }
 
     useEffect(() => {
         let active = true;
+        setDatasetsLoading(true);
         setDatasetsError(null);
         setDatasets([]);
         setSelectedDatasetId(null);
@@ -57,7 +60,8 @@ const TraceDetail: React.FC<TraceDetailProps> = ({ trace, onClose, onOpenTrace }
             })
             .catch((error: unknown) => {
                 if (active) setDatasetsError(getErrorMessage(error, 'Unable to load datasets.'));
-            });
+            })
+            .finally(() => { if (active) setDatasetsLoading(false); });
         return () => {
             active = false;
         };
@@ -65,9 +69,9 @@ const TraceDetail: React.FC<TraceDetailProps> = ({ trace, onClose, onOpenTrace }
 
     // Get the output text for editing
     const currentOutput = useMemo(() => {
-        const lastSpan = trace.spans[trace.spans.length - 1] || trace.root_span;
-        return extractSpanOutput(lastSpan);
-    }, [trace.spans, trace.root_span]);
+        const outputSpan = trace.spans.find((span) => span.id === trace.output_span_id) ?? trace.root_span;
+        return extractSpanOutput(outputSpan);
+    }, [trace.output_span_id, trace.spans, trace.root_span]);
 
     const handleActionClick = (type: 'good' | 'correct' | 'bad') => {
         setActionType(type);
@@ -83,22 +87,27 @@ const TraceDetail: React.FC<TraceDetailProps> = ({ trace, onClose, onOpenTrace }
     };
 
     const handlePromote = async () => {
-        if (!selectedDatasetId) {
-            setActionError('Please select a dataset');
-            return;
-        }
+        const name = datasetName.trim();
+        if (isPromoting || datasetsLoading || datasetsError || (!selectedDatasetId && (!name || datasets.length))) return;
 
         setIsPromoting(true);
         setActionError(null);
 
         try {
+            let datasetId = selectedDatasetId;
+            if (!datasetId) {
+                const dataset = await api.createDataset({ project_id: trace.project_id, name, kind: 'eval' });
+                setDatasets([dataset]);
+                setSelectedDatasetId(dataset.id);
+                datasetId = dataset.id;
+            }
             if (actionType === 'correct' || actionType === 'bad') {
-                await api.promoteToDataset(trace.id, selectedDatasetId, {
+                await api.promoteToDataset(trace.id, datasetId, {
                     corrected_expected: actionType === 'correct' ? { answer: correctedOutput } : undefined,
                     example_type: actionType === 'bad' ? 'anti_pattern' : 'gold'
                 });
             } else {
-                await api.promoteToDataset(trace.id, selectedDatasetId);
+                await api.promoteToDataset(trace.id, datasetId);
             }
 
             const successMsg = actionType === 'good'
@@ -155,7 +164,7 @@ const TraceDetail: React.FC<TraceDetailProps> = ({ trace, onClose, onOpenTrace }
                     )}
                     actions={
                         <div className="flex items-center gap-2">
-                            <IconButton onClick={onClose} variant="ghost" size="sm">
+                            <IconButton onClick={onClose} variant="ghost" size="sm" aria-label="Close trace">
                                 <ChevronRightIcon className="w-5 h-5" />
                             </IconButton>
                             <div className="h-4 w-px bg-border-base mx-1" />
@@ -187,7 +196,7 @@ const TraceDetail: React.FC<TraceDetailProps> = ({ trace, onClose, onOpenTrace }
                 />
 
                 {/* Metrics Strip */}
-                <div className="px-6 py-3 flex items-center gap-6 text-sm bg-app/50 border-t border-border-hairline">
+                <div className="px-6 py-3 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm bg-app/50 border-t border-border-hairline">
                     <div>
                         <span className="text-text-muted text-xs uppercase tracking-wider font-bold block mb-0.5">Latency</span>
                         <div className="font-medium tabular-nums">{trace.total_latency}ms</div>
@@ -239,6 +248,9 @@ const TraceDetail: React.FC<TraceDetailProps> = ({ trace, onClose, onOpenTrace }
                 actionSuccess={actionSuccess}
                 datasetsError={datasetsError}
                 datasets={datasets}
+                datasetsLoading={datasetsLoading}
+                datasetName={datasetName}
+                onDatasetNameChange={setDatasetName}
                 selectedDatasetId={selectedDatasetId}
                 correctedOutput={correctedOutput}
                 currentOutput={currentOutput}

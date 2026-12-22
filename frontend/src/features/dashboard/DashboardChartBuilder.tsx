@@ -48,13 +48,10 @@ export function DashboardChartBuilder({
   onCancel,
 }: DashboardChartBuilderProps) {
   return (
-    <Card className="p-6 mb-6 space-y-5">
-      <div className="flex items-start justify-between gap-4">
+    <Card className="space-y-5 p-4 sm:p-5">
+      <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
           <h3 className="text-sm font-semibold text-text-main">Chart Builder</h3>
-          <p className="text-xs text-text-muted mt-1">
-            Guided setup for non-coders, with full AQL access when you want to go deeper.
-          </p>
         </div>
         <Tabs
           options={[

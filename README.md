@@ -11,7 +11,7 @@ Use the Free web service in the Blueprint. Once healthy, open the service URL an
 
 This is a single trusted operator demo. Anyone with the password has full workspace access. Use the mock provider and synthetic inputs only. Render Free clears local SQLite data on spin-down, restarts and redeploys. Automatic deploys are off. Never rely on a pending job surviving shutdown.
 
-Try a mock chat in Playgrounds, open its trace from Logs, promote it to a dataset, then choose New Experiment from that dataset. Create a version, run it and inspect the result. Later dataset edits require a new version.
+Choose Run mock request on an empty dashboard, then Open trace → Correct. Create a dataset inline, choose View Dataset, then New Experiment. You can also start from Playgrounds and open a trace from Logs. Create a version, run it and inspect the result. Later dataset edits require a new version.
 
 For persistent local operation, set distinct random ATHENA_PASSWORD (20+ characters) and ATHENA_PROVIDER_KEY_SECRET (32+ characters) in a root .env file and run docker compose up --build -d. Open http://127.0.0.1:8000. Back up the named volume and key together. Keep the service on loopback unless behind HTTPS.
 
@@ -43,7 +43,7 @@ To use real AI providers, you need to configure your API keys.
    - **Anthropic**: [Get API Key](https://console.anthropic.com/settings/keys) -> `ANTHROPIC_API_KEY`
    - **Gemini**: [Get API Key](https://aistudio.google.com/app/apikey) -> `GEMINI_API_KEY`
 
-> **Note**: You can use the `Mock Model` in Labs without any API keys for testing - It just doesn't do anything :D
+> **Note**: You can use the `Mock Model` in Labs without any API keys for testing - It echoes the user message for reproducible tests
 
 ## Run Athena locally
 

@@ -67,10 +67,10 @@ export const MonitorChartGrid: React.FC<MonitorChartGridProps> = ({
     onEdit,
     onDelete,
 }) => (
-    <div className="grid grid-cols-2 gap-6">
+    <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
         {charts.length === 0 && (
-            <div className="col-span-2 bg-panel border border-border-base rounded-lg p-6 text-center text-text-muted text-sm italic">
-                No custom charts yet. Add one to visualize AQL results.
+            <div className="rounded-lg border border-border-base bg-panel px-4 py-3 text-sm text-text-muted md:col-span-2">
+                Add a chart to track an AQL query on this dashboard.
             </div>
         )}
         {charts.map((chart) => {
@@ -80,7 +80,7 @@ export const MonitorChartGrid: React.FC<MonitorChartGridProps> = ({
             const chartError = errorsByChartId[chart.id];
 
             return (
-                <Card key={chart.id} className="p-6 flex flex-col">
+                <Card key={chart.id} className="flex min-w-0 flex-col p-4 sm:p-5">
                     <div className="flex items-start justify-between mb-4">
                         <div>
                             <h3 className="text-text-main text-sm font-bold">{chart.name}</h3>

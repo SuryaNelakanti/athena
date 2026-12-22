@@ -1,8 +1,11 @@
 import os
 from typing import AsyncGenerator
 from sqlmodel import SQLModel
+from sqlalchemy.dialects.sqlite import insert
 from sqlalchemy.ext.asyncio import AsyncSession, create_async_engine
 from sqlalchemy.orm import sessionmaker
+
+from .db_models.experiments import ModelRegistryModel
 
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite+aiosqlite:///athena.db")
 
@@ -19,6 +22,14 @@ async def init_db():
         await conn.run_sync(SQLModel.metadata.create_all)
         await _ensure_log_columns(conn)
         await _ensure_trace_columns(conn)
+        await conn.execute(
+            insert(ModelRegistryModel).values(
+                id="mdl_mock_v1",
+                provider="mock",
+                model_id="mock-model-v1",
+                display_name="Mock Model v1",
+            ).on_conflict_do_nothing()
+        )
 
 
 async def _ensure_log_columns(conn) -> None:

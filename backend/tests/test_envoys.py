@@ -44,18 +44,18 @@ class TestMockEnvoy:
         assert response.usage.total_tokens == response.usage.prompt_tokens + response.usage.completion_tokens
 
     @pytest.mark.asyncio
-    async def test_stream_chat_completion_yields_chunks(self, envoy, sample_request):
-        chunks = []
-        async for chunk in envoy.stream_chat_completion(sample_request):
-            chunks.append(chunk)
-        
-        assert len(chunks) > 0
-        # Last chunk should have finish_reason
-        assert chunks[-1].choices[0].finish_reason == "stop"
-        
-        # Concatenate content
-        full_content = "".join(c.choices[0].delta.content or "" for c in chunks)
-        assert "Mock streaming response to: Hello, Mock!" in full_content
+    @pytest.mark.parametrize("prompt", ["Hello, Mock!", "  two  words\t\r\nmore  ", "", "☃\u00a0"])
+    async def test_stream_matches_regular_completion(self, envoy, sample_request, prompt):
+        sample_request.messages[-1].content = prompt
+        streamed = [chunk async for chunk in envoy.stream_chat_completion(sample_request)]
+        regular = await envoy.chat_completion(sample_request)
+
+        assert len(streamed) > 1
+        assert all(chunk.choices[0].finish_reason is None for chunk in streamed[:-1])
+        assert streamed[-1].choices[0].finish_reason == "stop"
+        assert len({chunk.id for chunk in streamed}) == 1
+        content = "".join(chunk.choices[0].delta.content for chunk in streamed)
+        assert content == regular.choices[0].message.content == f"Mock response to: {prompt}"
 
     @pytest.mark.asyncio
     async def test_call_count_increments(self, envoy, sample_request):

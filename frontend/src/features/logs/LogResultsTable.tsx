@@ -19,7 +19,7 @@ const formatTime = (ms: number) =>
   new Date(ms).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
 const formatDuration = (ms?: number) => {
-  if (!ms) return '-';
+  if (ms == null) return '—';
   if (ms < 1000) return `${Math.round(ms)}ms`;
   return `${(ms / 1000).toFixed(2)}s`;
 };
@@ -42,8 +42,8 @@ export function LogResultsTable({
   onOpenTrace,
 }: LogResultsTableProps) {
   return (
-    <>
-      <div className="grid grid-cols-12 gap-4 px-5 py-2.5 text-xs font-medium text-text-muted border-b border-border-base">
+    <div className="flex flex-col flex-1 min-h-0 overflow-x-auto">
+      <div className="min-w-[850px] grid grid-cols-12 gap-4 px-5 py-2.5 text-xs font-medium text-text-muted border-b border-border-base">
         <div className="col-span-2">Time</div>
         <div className="col-span-1">Trace ID</div>
         <div className="col-span-5">Message</div>
@@ -53,7 +53,7 @@ export function LogResultsTable({
         <div className="col-span-1 text-center">Status</div>
       </div>
 
-      <div className="flex-1 overflow-y-auto">
+      <div className="min-w-[850px] flex-1 overflow-y-auto">
         {loading ? (
           <div className="p-8 text-center text-text-muted text-sm italic">Loading logs...</div>
         ) : logs.length === 0 ? (
@@ -68,6 +68,14 @@ export function LogResultsTable({
             return (
               <div
                 key={log.id}
+                tabIndex={0}
+                role="button"
+                onKeyDown={event => {
+                  if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
+                    event.preventDefault();
+                    event.currentTarget.click();
+                  }
+                }}
                 onClick={() => {
                   onSelectLog(log);
                   if (log.trace_id && onOpenTrace) onOpenTrace(log.trace_id);
@@ -138,6 +146,6 @@ export function LogResultsTable({
           })
         )}
       </div>
-    </>
+    </div>
   );
 }

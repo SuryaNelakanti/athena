@@ -33,7 +33,8 @@ export function useWorkspaceBootstrap() {
         }
 
         setProjects(loadedProjects);
-        const firstProject = loadedProjects[0];
+        const savedProject = localStorage.getItem('athena-project');
+        const firstProject = loadedProjects.find(project => project.id === savedProject) ?? loadedProjects[0];
         setCurrentProject(firstProject);
         const matchingOrganization = loadedOrganizations.find(
           (organization) => organization.id === firstProject.org_id,

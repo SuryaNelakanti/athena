@@ -160,14 +160,50 @@ export function useExperimentDetailData({
     () => runs.find((run) => run.id === runId) ?? null,
     [runs, runId],
   );
+  const selectedRunId = selectedRun?.id;
+  const selectedRunStatus = selectedRun?.status;
+  const selectedVersionId = selectedVersion?.id;
 
   useEffect(() => {
-    if (!selectedRun) {
+    if (!selectedRunId || !selectedVersionId) return;
+    if (selectedRunStatus !== 'queued' && selectedRunStatus !== 'running') return;
+
+    let active = true;
+    let timer: ReturnType<typeof setTimeout>;
+    const poll = async () => {
+      try {
+        const updated = await api.getExperimentRun(selectedRunId);
+        if (!active) return;
+        setVersionRuns((current) => {
+          if (current?.selectionId !== selectedVersionId) return current;
+          return {
+            ...current,
+            items: current.items.map((run) => (
+              run.id === updated.id && run.status === selectedRunStatus ? updated : run
+            )),
+          };
+        });
+        if (updated.status !== selectedRunStatus) return;
+      } catch (cause: unknown) {
+        if (!active) return;
+        setError(getErrorMessage(cause, 'Failed to refresh run'));
+      }
+      timer = setTimeout(poll, 1000);
+    };
+
+    timer = setTimeout(poll, 1000);
+    return () => {
+      active = false;
+      clearTimeout(timer);
+    };
+  }, [selectedRunId, selectedRunStatus, selectedVersionId]);
+
+  useEffect(() => {
+    if (!selectedRunId) {
       setRunResults(null);
       return;
     }
 
-    const selectedRunId = selectedRun.id;
     let active = true;
     api.getRunResults(selectedRunId)
       .then((items) => {
@@ -183,7 +219,7 @@ export function useExperimentDetailData({
     return () => {
       active = false;
     };
-  }, [selectedRun?.id]);
+  }, [selectedRunId, selectedRunStatus]);
 
   useEffect(() => {
     const datasetId = experiment?.dataset_id;

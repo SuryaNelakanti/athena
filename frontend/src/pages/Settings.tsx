@@ -12,6 +12,7 @@ import { PageHeader } from '../layouts/PageHeader';
 import { ACCENT_OPTIONS, AccentId, getStoredAccent, setAccent as applyAccent } from '../lib/theme/accent';
 
 const ACCENT_PREVIEWS: Record<AccentId, { base: string; glow: string; subtle: string }> = {
+    blue: { base: '#305bd9', glow: '#94b1ff', subtle: '#eaf0ff' },
     sage: { base: '#10A37F', glow: '#7BDCB5', subtle: '#E6F5F1' },
     amber: { base: '#D16A3A', glow: '#F4B894', subtle: '#F7E1D6' },
     copper: { base: '#B7794A', glow: '#E3B88E', subtle: '#F3E7DC' },
@@ -71,7 +72,7 @@ const Settings: React.FC = () => {
 
                     {showAppearance && (
                         <div className="px-5 pb-5 border-t border-border-hairline bg-app/50 animate-soft-in">
-                            <div className="pt-4 grid grid-cols-2 md:grid-cols-4 gap-3">
+                            <div className="pt-4 grid grid-cols-2 md:grid-cols-5 gap-3">
                                 {ACCENT_OPTIONS.map((option) => {
                                     const preview = ACCENT_PREVIEWS[option.id];
                                     const isActive = accent === option.id;

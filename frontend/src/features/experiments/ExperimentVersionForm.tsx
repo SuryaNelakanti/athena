@@ -38,7 +38,7 @@ export function ExperimentVersionForm({
           <Button variant="secondary" size="sm" onClick={onClose}>
             Cancel
           </Button>
-          <Button variant="primary" size="sm" onClick={onCreate}>
+          <Button variant="primary" size="sm" disabled={!draft.model_registry_id} onClick={onCreate}>
             Create
           </Button>
         </div>
@@ -48,6 +48,7 @@ export function ExperimentVersionForm({
         <div>
           <label className="block text-[11px] font-medium text-text-muted mb-2">Model</label>
           <Select
+            aria-label="Model"
             value={draft.model_registry_id}
             onChange={(event) => onDraftChange({ model_registry_id: event.target.value })}
           >
@@ -55,6 +56,7 @@ export function ExperimentVersionForm({
               <option key={model.id} value={model.id}>{model.display_name || model.model_id}</option>
             ))}
           </Select>
+          {!models.length && <p role="status" className="mt-2 text-sm text-text-muted">No models available. Check the model registry in Settings.</p>}
         </div>
         <div>
           <label className="block text-[11px] font-medium text-text-muted mb-2">System prompt</label>

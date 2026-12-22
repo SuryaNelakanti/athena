@@ -10,15 +10,15 @@ export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
 }
 
 const base =
-  'inline-flex items-center justify-center gap-2 rounded-md border text-sm font-medium transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 disabled:cursor-not-allowed disabled:opacity-50';
+  'inline-flex items-center justify-center gap-2 rounded-md border text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30 disabled:cursor-not-allowed disabled:opacity-50';
 
 const variants: Record<ButtonVariant, string> = {
-  primary: 'bg-primary text-white border-primary hover:bg-primary-hover hover:-translate-y-0.5 hover:shadow-glow shadow-sm',
-  secondary: 'bg-panel text-text-main border-border-hairline hover:bg-panel-hover hover:-translate-y-0.5 shadow-xs',
-  outline: 'bg-transparent text-text-main border-border-base hover:bg-panel-hover hover:-translate-y-0.5',
+  primary: 'bg-primary text-white border-primary hover:bg-primary-hover shadow-sm',
+  secondary: 'bg-panel text-text-main border-border-hairline hover:bg-panel-hover shadow-xs',
+  outline: 'bg-transparent text-text-main border-border-base hover:bg-panel-hover',
   ghost: 'bg-transparent text-text-muted border-transparent hover:bg-panel-hover hover:text-text-main',
-  danger: 'bg-rose-500 text-white border-rose-500 hover:bg-rose-600 hover:-translate-y-0.5',
-  success: 'bg-emerald-500 text-white border-emerald-500 hover:bg-emerald-600 hover:-translate-y-0.5',
+  danger: 'bg-rose-700 text-white border-rose-700 hover:bg-rose-600',
+  success: 'bg-emerald-700 text-white border-emerald-700 hover:bg-emerald-600',
 };
 
 const sizes: Record<ButtonSize, string> = {
@@ -44,14 +44,14 @@ export interface IconButtonProps extends ButtonProps {
 }
 
 export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
-  ({ className, size = 'md', square = true, ...props }, ref) => {
+  ({ className, size = 'md', square = true, variant = 'ghost', ...props }, ref) => {
     const sizeClass = size === 'sm' ? 'h-8 w-8' : size === 'lg' ? 'h-10 w-10' : 'h-9 w-9';
     return (
       <button
         ref={ref}
         className={cx(
           base,
-          variants[props.variant || 'ghost'],
+          variants[variant],
           square ? sizeClass : sizes[size],
           className
         )}

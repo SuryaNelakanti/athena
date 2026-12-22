@@ -1,6 +1,7 @@
-export type AccentId = 'copper' | 'coral' | 'sage' | 'amber';
+export type AccentId = 'blue' | 'copper' | 'coral' | 'sage' | 'amber';
 
 export const ACCENT_OPTIONS: Array<{ id: AccentId; label: string }> = [
+  { id: 'blue', label: 'Cobalt' },
   { id: 'sage', label: 'Mint' },
   { id: 'amber', label: 'Ember' },
   { id: 'copper', label: 'Copper' },
@@ -10,10 +11,10 @@ export const ACCENT_OPTIONS: Array<{ id: AccentId; label: string }> = [
 const STORAGE_KEY = 'athena-accent';
 
 export const getStoredAccent = (): AccentId => {
-  if (typeof window === 'undefined') return 'sage';
+  if (typeof window === 'undefined') return 'blue';
   const value = window.localStorage.getItem(STORAGE_KEY);
   const found = ACCENT_OPTIONS.find((option) => option.id === value);
-  return found ? found.id : 'sage';
+  return found ? found.id : 'blue';
 };
 
 export const setAccent = (accent: AccentId) => {

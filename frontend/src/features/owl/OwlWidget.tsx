@@ -13,7 +13,7 @@ interface OwlWidgetProps {
 }
 
 const pageLabelForPath = (path: string) => {
-  if (path === '/') return 'Dashboard';
+  if (path === '/' || path === '/overview') return 'Overview';
   if (path.startsWith('/sessions')) return 'Agent Runs';
   if (path.startsWith('/runs')) return 'Run Detail';
   if (path.startsWith('/logs')) return 'Logs';
@@ -80,7 +80,7 @@ const OwlWidget: React.FC<OwlWidgetProps> = ({
   } = useOwlAssistant({ projectId, projectName, pageContext, experiments });
 
   return (
-    <div className="fixed bottom-4 right-4 z-50 flex flex-col items-end gap-3">
+    <div className="fixed bottom-3 right-3 z-40 flex flex-col items-end gap-3">
       {isOpen && (
         <div className="w-[360px] max-w-[calc(100vw-2rem)] h-[540px] max-h-[calc(100vh-2rem)] bg-panel border border-border-base rounded-xl shadow-xl flex flex-col overflow-hidden animate-soft-in">
           {/* Header */}
@@ -176,7 +176,7 @@ const OwlWidget: React.FC<OwlWidgetProps> = ({
         <button
           type="button"
           onClick={() => setIsOpen(true)}
-          className="flex items-center gap-2 rounded-full bg-primary px-4 py-2.5 text-xs font-semibold text-white shadow-lg hover:bg-primary-hover transition-all hover:scale-105"
+          className="flex items-center gap-2 rounded-lg border border-border-base bg-panel px-3 py-2 text-xs font-semibold text-text-main shadow-sm hover:bg-panel-hover transition-colors"
           aria-label="Open Owl assistant"
           aria-expanded={isOpen}
         >

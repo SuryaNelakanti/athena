@@ -4,6 +4,7 @@ import { useNavigate, useSearch } from '@tanstack/react-router';
 import type { Trace } from '../types';
 import { api } from '../lib/api';
 import { getErrorMessage } from '../lib/errors';
+import { Button } from '../components/ui';
 import LogTable from './LogTable';
 import TraceDetail from './TraceDetail';
 
@@ -13,19 +14,17 @@ const LogsRoute: React.FC = () => {
   const traceId = search.trace_id;
   const logId = search.log_id;
   const [selectedTrace, setSelectedTrace] = useState<Trace | null>(null);
-  const [traceLoading, setTraceLoading] = useState(false);
-  const [traceError, setTraceError] = useState<string | null>(null);
+  const [loadAttempt, setLoadAttempt] = useState(0);
+  const [traceError, setTraceError] = useState<{ id: string; message: string } | null>(null);
 
   useEffect(() => {
     if (!traceId) {
       setSelectedTrace(null);
       setTraceError(null);
-      setTraceLoading(false);
       return;
     }
 
     let canceled = false;
-    setTraceLoading(true);
     setTraceError(null);
     setSelectedTrace(null);
     api.getTrace(traceId)
@@ -35,17 +34,14 @@ const LogsRoute: React.FC = () => {
       .catch((cause: unknown) => {
         if (!canceled) {
           setSelectedTrace(null);
-          setTraceError(getErrorMessage(cause, 'Failed to load trace.'));
+          setTraceError({ id: traceId, message: getErrorMessage(cause, 'Failed to load trace.') });
         }
-      })
-      .finally(() => {
-        if (!canceled) setTraceLoading(false);
       });
 
     return () => {
       canceled = true;
     };
-  }, [traceId]);
+  }, [traceId, loadAttempt]);
 
   const setParam = (key: 'trace_id' | 'log_id', value: string | null) => {
     navigate({
@@ -54,6 +50,8 @@ const LogsRoute: React.FC = () => {
   };
 
   const showDetail = Boolean(traceId);
+  const visibleTrace = selectedTrace?.id === traceId ? selectedTrace : null;
+  const visibleError = traceError?.id === traceId ? traceError : null;
 
   return (
     <div className="flex h-full">
@@ -66,22 +64,24 @@ const LogsRoute: React.FC = () => {
       </div>
       {showDetail && (
         <div className="w-full md:w-1/2 absolute md:static inset-0 z-20 md:z-auto bg-panel animate-slide-in-right">
-          {traceLoading && !selectedTrace ? (
-            <div className="flex items-center justify-center h-full text-text-muted">
+          {!visibleError && !visibleTrace ? (
+            <div role="status" className="flex items-center justify-center h-full text-text-muted">
               Loading trace...
             </div>
-          ) : selectedTrace ? (
+          ) : visibleTrace ? (
             <TraceDetail
-              trace={selectedTrace}
+              key={visibleTrace.id}
+              trace={visibleTrace}
               onClose={() => setParam('trace_id', null)}
               onOpenTrace={(nextTraceId) => setParam('trace_id', nextTraceId)}
             />
           ) : (
-            <div
-              role={traceError ? 'alert' : undefined}
-              className="flex items-center justify-center h-full text-text-muted"
-            >
-              {traceError || 'Trace not found.'}
+            <div className="flex h-full flex-col items-center justify-center gap-4 p-6 text-center text-sm text-text-muted">
+              <p role="alert">{visibleError?.message}</p>
+              <div className="flex gap-2">
+                <Button onClick={() => { setTraceError(null); setLoadAttempt((attempt) => attempt + 1); }}>Retry</Button>
+                <Button variant="ghost" onClick={() => setParam('trace_id', null)}>Back to Logs</Button>
+              </div>
             </div>
           )}
         </div>

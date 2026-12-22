@@ -1,3 +1,4 @@
+import re
 import time
 import uuid
 from typing import AsyncGenerator, Optional, List
@@ -17,12 +18,15 @@ class MockEnvoy(TitanEnvoy):
         self.config = config
         self.call_count = 0
 
+    @staticmethod
+    def _response_content(request: ChatCompletionRequest) -> tuple[str, str]:
+        user_message = next((message.content for message in reversed(request.messages) if message.role == "user"), "")
+        return user_message, f"Mock response to: {user_message}"
+
     async def chat_completion(self, request: ChatCompletionRequest) -> ChatCompletionResponse:
         self.call_count += 1
         
-        # Echo back user's last message with a prefix
-        user_message = next((m.content for m in reversed(request.messages) if m.role == "user"), "")
-        response_content = f"Mock response to: {user_message}"
+        user_message, response_content = self._response_content(request)
         
         return ChatCompletionResponse(
             id=f"mock-{uuid.uuid4().hex[:8]}",
@@ -47,18 +51,19 @@ class MockEnvoy(TitanEnvoy):
     async def stream_chat_completion(self, request: ChatCompletionRequest) -> AsyncGenerator[ChatCompletionChunk, None]:
         self.call_count += 1
         
-        user_message = next((m.content for m in reversed(request.messages) if m.role == "user"), "")
-        response_words = f"Mock streaming response to: {user_message}".split()
-        
-        for i, word in enumerate(response_words):
+        _, response_content = self._response_content(request)
+        fragments = re.findall(r"\S+\s*", response_content)
+        response_id = f"mock-stream-{uuid.uuid4().hex[:8]}"
+
+        for index, fragment in enumerate(fragments):
             yield ChatCompletionChunk(
-                id=f"mock-stream-{uuid.uuid4().hex[:8]}",
+                id=response_id,
                 model=request.model,
                 choices=[
                     ChatCompletionChunkChoice(
                         index=0,
-                        delta=ChatCompletionChunkDelta(content=word + " "),
-                        finish_reason=None if i < len(response_words) - 1 else "stop"
+                        delta=ChatCompletionChunkDelta(content=fragment),
+                        finish_reason="stop" if index == len(fragments) - 1 else None,
                     )
                 ]
             )

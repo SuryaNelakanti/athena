@@ -22,13 +22,22 @@ export const Modal: React.FC<ModalProps> = ({
   footer,
   className,
 }) => {
+  const ref = React.useRef<HTMLDialogElement>(null);
+  const titleId = React.useId();
+  React.useEffect(() => {
+    const dialog = ref.current;
+    if (!open || !dialog) return;
+    dialog.showModal();
+    return () => dialog.close();
+  }, [open]);
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 backdrop-blur-sm p-4 animate-soft-fade">
-      <div className={cx('w-full max-w-lg rounded-lg border border-border-base bg-panel shadow-lg animate-soft-pop', className)}>
+    <dialog ref={ref} role="dialog" aria-labelledby={titleId} onCancel={event => { event.preventDefault(); onClose(); }}
+      className={cx('w-[calc(100%-2rem)] max-w-lg max-h-[90dvh] rounded-xl bg-panel text-text-main shadow-xl', className)}>
+      <div className="animate-soft-pop">
         <div className="flex items-start justify-between border-b border-border-base px-5 py-4">
           <div>
-            <h3 className="text-base font-semibold text-text-main">{title}</h3>
+            <h3 id={titleId} className="text-base font-semibold text-text-main">{title}</h3>
             {description ? <p className="text-xs text-text-muted mt-1">{description}</p> : null}
           </div>
           <IconButton onClick={onClose} variant="ghost" size="sm" aria-label="Close">
@@ -38,6 +47,6 @@ export const Modal: React.FC<ModalProps> = ({
         <div className="px-5 py-4">{children}</div>
         {footer ? <div className="border-t border-border-base px-5 py-4">{footer}</div> : null}
       </div>
-    </div>
+    </dialog>
   );
 };

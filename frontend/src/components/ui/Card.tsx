@@ -9,7 +9,7 @@ export interface CardProps extends React.HTMLAttributes<HTMLDivElement> {
 export const Card: React.FC<CardProps> = ({ className, padded = true, hoverable = false, ...props }) => (
   <div
     className={cx(
-      'rounded-lg border border-border-hairline bg-panel shadow-warm transition-all duration-200',
+      'rounded-lg border border-border-hairline bg-panel transition-colors duration-150',
       padded ? 'p-5' : '',
       hoverable ? 'hover-lift cursor-pointer' : '',
       className

@@ -13,3 +13,20 @@ npm run test:e2e --prefix frontend
 ```
 
 To exercise the real API responses instead of mocks, start the suite with `E2E_USE_LIVE_API=1`—the web server will still boot the backend so either path works.
+
+## Hosted browser workflow
+
+From `frontend` in PowerShell, with the backend dependencies installed in `backend/.venv` and Playwright Chromium installed:
+
+```powershell
+$env:VITE_API_BASE_URL = '/api'
+npm.cmd run build
+$env:ATHENA_PASSWORD = [guid]::NewGuid().ToString('N')
+$env:ATHENA_PROVIDER_KEY_SECRET = [guid]::NewGuid().ToString('N')
+$testDb = Join-Path $env:TEMP ('athena-smoke-' + [guid]::NewGuid() + '.db')
+$env:DATABASE_URL = 'sqlite+aiosqlite:///' + $testDb.Replace('\', '/')
+$env:ATHENA_SMOKE_PORT = '8139'
+npm.cmd run test:e2e -- --config tests/local-hosted.config.ts
+```
+
+Set `ATHENA_SMOKE_CHROME` to an installed Chrome executable if using system Chrome. The test uses a new browser context, the built frontend, and the hosted API with the seeded mock provider. Use a free loopback port and a new database file for each invocation.

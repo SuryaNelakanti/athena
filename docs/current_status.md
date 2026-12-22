@@ -4,6 +4,13 @@ This file summarizes what is implemented in the current repo vs. the intended di
 
 ---
 
+## Workspace and mock evaluation
+
+- The responsive sidebar links to registered routes. Ctrl/Cmd K opens page search. The project, theme, accent and sidebar preferences persist in this browser.
+- A new project can run a mock request from the dashboard, inspect the trace, create a dataset during promotion, and run an experiment. Recent traces and hourly charts include new activity. Provider credentials are unnecessary for this path.
+- The database seeds Mock Model v1, streaming preserves the replay answer, and running experiments refresh until completion. Trace correction, datasets and results display the assistant response.
+- Run backend/check_hosted.py and the hosted browser test described in frontend/tests/README.md against an isolated build. Render Free storage remains temporary.
+
 ## Render Free demo and workflow fixes
 
 - The Docker build serves compiled CSS and a password-protected dashboard with the API under /api. The Render Blueprint uses disposable storage. See README for the demo and local volume options.

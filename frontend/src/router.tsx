@@ -11,6 +11,10 @@ const optionalSearchString = (search: Record<string, unknown>, key: string): str
 // Root route
 const rootRoute = createRootRoute({
     component: App,
+    notFoundComponent: () => <div className="p-8 text-text-main">
+        <h1 className="text-xl font-semibold">Page unavailable</h1>
+        <a className="text-primary underline" href="/overview">Return to overview</a>
+    </div>,
 });
 
 // Index route

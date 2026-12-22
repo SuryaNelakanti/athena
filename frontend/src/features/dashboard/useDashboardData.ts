@@ -1,14 +1,18 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../../lib/api';
 import { getErrorMessage } from '../../lib/errors';
-import type { MonitorChart } from '../../types';
+import type { MonitorChart, Trace } from '../../types';
 import { buildDashboardLogsQuery, parseDashboardLogRows } from './metrics';
 import type { ChartRow, DashboardLogRow } from './metrics';
 
 export interface DashboardDataState {
     logs: DashboardLogRow[];
     loading: boolean;
+    hasLoadedActivity: boolean;
     logsError: string | null;
+    traces: Trace[];
+    tracesError: string | null;
+    refreshActivity: () => void;
     charts: MonitorChart[];
     chartsError: string | null;
     chartData: Record<string, ChartRow[]>;
@@ -21,12 +25,17 @@ export interface DashboardDataState {
 export function useDashboardData(projectId: string): DashboardDataState {
     const [logs, setLogs] = useState<DashboardLogRow[]>([]);
     const [loading, setLoading] = useState(true);
+    const [hasLoadedActivity, setHasLoadedActivity] = useState(false);
     const [logsError, setLogsError] = useState<string | null>(null);
+    const [traces, setTraces] = useState<Trace[]>([]);
+    const [tracesError, setTracesError] = useState<string | null>(null);
+    const [activityVersion, setActivityVersion] = useState(0);
     const [charts, setCharts] = useState<MonitorChart[]>([]);
     const [chartsError, setChartsError] = useState<string | null>(null);
     const [chartData, setChartData] = useState<Record<string, ChartRow[]>>({});
     const [chartErrors, setChartErrors] = useState<Record<string, string>>({});
     const [chartLoading, setChartLoading] = useState(false);
+    const refreshActivity = useCallback(() => setActivityVersion((version) => version + 1), []);
 
     useEffect(() => {
         if (!projectId) {
@@ -39,6 +48,7 @@ export function useDashboardData(projectId: string): DashboardDataState {
         let active = true;
         setLoading(true);
         setLogsError(null);
+        setTracesError(null);
 
         const fetchLogs = async () => {
             try {
@@ -49,16 +59,29 @@ export function useDashboardData(projectId: string): DashboardDataState {
                 if (!active) return;
                 setLogs([]);
                 setLogsError(getErrorMessage(cause, 'Unable to load dashboard metrics.'));
-            } finally {
-                if (active) setLoading(false);
             }
         };
 
-        void fetchLogs();
+        const fetchTraces = async () => {
+            try {
+                const result = await api.getTraces(projectId, { limit: 5 });
+                if (active) setTraces(result);
+            } catch (cause: unknown) {
+                if (!active) return;
+                setTraces([]);
+                setTracesError(getErrorMessage(cause, 'Unable to load recent traces.'));
+            }
+        };
+
+        void Promise.all([fetchLogs(), fetchTraces()]).finally(() => {
+            if (!active) return;
+            setLoading(false);
+            setHasLoadedActivity(true);
+        });
         return () => {
             active = false;
         };
-    }, [projectId]);
+    }, [projectId, activityVersion]);
 
     const refreshCharts = useCallback(async () => {
         if (!projectId) {
@@ -132,7 +155,11 @@ export function useDashboardData(projectId: string): DashboardDataState {
     return {
         logs,
         loading,
+        hasLoadedActivity,
         logsError,
+        traces,
+        tracesError,
+        refreshActivity,
         charts,
         chartsError,
         chartData,

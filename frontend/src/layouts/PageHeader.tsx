@@ -21,16 +21,16 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
     children,
 }) => {
     return (
-        <div className={cx('flex flex-col gap-4 border-b border-border-hairline px-6 py-5 pb-4 bg-panel', className)}>
+        <div className={cx('page-heading flex flex-col gap-3 border-b border-border-hairline px-6 py-5 pb-4 bg-panel', className)}>
             {breadcrumbs && (
                 <div className="text-xs text-text-muted mb-1 flex items-center gap-2">
                     {breadcrumbs}
                 </div>
             )}
-            <div className="flex items-start justify-between gap-4">
-                <div className="flex-1 min-w-0">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+                <div className="flex-1 min-w-[min(210px,100%)]">
                     <div className="flex items-center gap-3">
-                        <h1 className="text-2xl font-serif font-bold text-text-main tracking-tight truncate leading-tight">
+                        <h1 className="text-[23px] font-sans font-semibold text-text-main tracking-tight truncate leading-tight">
                             {title}
                         </h1>
                         {badge && (
@@ -46,13 +46,13 @@ export const PageHeader: React.FC<PageHeaderProps> = ({
                     )}
                 </div>
                 {actions && (
-                    <div className="flex items-center gap-3 flex-shrink-0">
+                    <div className="flex items-center gap-2 flex-wrap">
                         {actions}
                     </div>
                 )}
             </div>
             {children && (
-                <div className="mt-4 pt-1">
+                <div className="pt-1">
                     {children}
                 </div>
             )}

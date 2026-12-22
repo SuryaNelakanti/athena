@@ -10,6 +10,10 @@ export const extractSpanOutput = (span: Span): string => {
     if (typeof output === 'string') return output;
     if (!output || typeof output !== 'object') return '';
     if (isRecord(output)) {
+        const choice: unknown = Array.isArray(output.choices) ? output.choices[0] : undefined;
+        if (isRecord(choice) && isRecord(choice.message) && typeof choice.message.content === 'string') {
+            return choice.message.content;
+        }
         for (const key of ['output_text', 'text', 'content', 'value', 'response', 'answer']) {
             if (typeof output[key] === 'string') return output[key];
         }

@@ -4,75 +4,44 @@
 <head>
   <meta charset="UTF-8" />
   <link rel="icon" type="image/svg+xml"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%236B8A5E'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='Arial' font-size='18' fill='white'%3EA%3C/text%3E%3C/svg%3E" />
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23385ed8' d='M1 28 14 4h5L6 28zM12 28l9-17 10 17h-6l-4-7-4 7z'/%3E%3C/svg%3E" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Athena - AI Observability Platform</title>
   <link rel="stylesheet" href="/src/tailwind.css">
-  <!-- Athena Fonts: Instrument Sans (UI), Source Serif 4 (Editorial), IBM Plex Mono (Code) -->
+  <!-- Athena Fonts: Instrument Sans (UI), IBM Plex Mono (Code) -->
   <link
-    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&family=Source+Serif+4:ital,opsz,wght@0,8..60,200..900;1,8..60,200..900&display=swap"
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:ital,wght@0,400..700;1,400..700&display=swap"
     rel="stylesheet">
 
+  <script>
+    const theme = localStorage.getItem('athena-theme');
+    document.documentElement.classList.toggle('dark', theme ? theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches);
+  </script>
+  <link rel="stylesheet" href="/src/workspace.css">
   <style>
-    :root {
-      /* OpenAI Light */
-      --bg-app: #F7F7F8;
-      --bg-canvas: #FFFFFF;
-      --bg-panel: #FFFFFF;
-      --bg-panel-hover: #F2F3F5;
-      --text-main: #111827;
-      --text-muted: #6B7280;
-      --text-inverted: #FFFFFF;
-      --border-base: #E6E7EB;
-      --border-hover: #D4D7DD;
-      --border-hairline: rgba(15, 23, 42, 0.08);
-      --accent-primary: #10A37F;
-      --accent-primary-hover: #0E8E6E;
-      --accent-primary-subtle: #E6F5F1;
-      --accent-glow: #7BDCB5;
-    }
-
-    .dark {
-      /* OpenAI Dark */
-      --bg-app: #0F1115;
-      --bg-canvas: #14171D;
-      --bg-panel: #151A21;
-      --bg-panel-hover: #1C222B;
-      --text-main: #E6EDF3;
-      --text-muted: #9AA6B2;
-      --text-inverted: #0F1115;
-      --border-base: #242B35;
-      --border-hover: #303946;
-      --border-hairline: rgba(230, 237, 243, 0.08);
-      --accent-primary: #22C58B;
-      --accent-primary-hover: #2AD39B;
-      --accent-primary-subtle: #1A2A25;
-      --accent-glow: #5CDDB1;
-    }
-
     :root[data-accent="sage"] {
-      --accent-primary: #10A37F;
+      --accent-primary: #087a60;
       --accent-primary-hover: #0E8E6E;
       --accent-primary-subtle: #E6F5F1;
       --accent-glow: #7BDCB5;
     }
 
     :root[data-accent="copper"] {
-      --accent-primary: #B7794A;
+      --accent-primary: #935331;
       --accent-primary-hover: #9C653E;
       --accent-primary-subtle: #F3E7DC;
       --accent-glow: #E3B88E;
     }
 
     :root[data-accent="coral"] {
-      --accent-primary: #E1705C;
+      --accent-primary: #ba4938;
       --accent-primary-hover: #C65F4F;
       --accent-primary-subtle: #FCE4DF;
       --accent-glow: #F4B2A7;
     }
 
     :root[data-accent="amber"] {
-      --accent-primary: #D16A3A;
+      --accent-primary: #ab4921;
       --accent-primary-hover: #B9572F;
       --accent-primary-subtle: #F7E1D6;
       --accent-glow: #F4B894;
@@ -106,271 +75,6 @@
       --accent-glow: #F5BFA1;
     }
 
-    body {
-      background-color: var(--bg-app);
-      color: var(--text-main);
-      transition: background-color 0.2s ease, color 0.2s ease;
-    }
-
-    /* Simple elevated surface */
-    .surface-canvas {
-      background: var(--bg-canvas);
-      border: 1px solid var(--border-hairline);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
-    }
-
-    /* Hover lift effect */
-    .hover-lift {
-      transition: transform 0.18s ease, box-shadow 0.18s ease, opacity 0.18s ease;
-    }
-
-    .hover-lift:hover {
-      transform: translateY(-1px) scale(1.01);
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.10);
-      opacity: 0.98;
-    }
-
-    /* Hairline borders */
-    .border-hairline {
-      border-color: var(--border-hairline);
-    }
-
-    /* Icon chips */
-    .icon-chip {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 32px;
-      height: 32px;
-      border-radius: 10px;
-      border: 1px solid var(--border-base);
-      background: var(--bg-panel);
-      color: var(--text-main);
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .icon-chip-lg {
-      width: 48px;
-      height: 48px;
-      border-radius: 14px;
-    }
-
-    .icon-chip--active {
-      transform: translateY(-1px);
-      box-shadow: 0 10px 18px rgba(15, 23, 42, 0.10);
-    }
-
-    .icon-chip--sky {
-      background: linear-gradient(135deg, #EFF6FF, #E0F2FE);
-      border-color: #D7E3FC;
-      color: #3B82F6;
-    }
-
-    .icon-chip--mint {
-      background: linear-gradient(135deg, #EAF7F3, #DDF3EC);
-      border-color: #CFE8E0;
-      color: #10A37F;
-    }
-
-    .icon-chip--amber {
-      background: linear-gradient(135deg, #FFF2E5, #FFE6D4);
-      border-color: #F2CFB6;
-      color: #C25F33;
-    }
-
-    .icon-chip--rose {
-      background: linear-gradient(135deg, #FFE9EE, #FCE7F3);
-      border-color: #F5C5D5;
-      color: #E25778;
-    }
-
-    .icon-chip--indigo {
-      background: linear-gradient(135deg, #EEF2FF, #E5E7FF);
-      border-color: #D1D8FE;
-      color: #5B5CE5;
-    }
-
-    .icon-chip--copper {
-      background: linear-gradient(135deg, #F6EDE4, #F2DCCB);
-      border-color: #E9CDB7;
-      color: #B7794A;
-    }
-
-    .icon-chip--coral {
-      background: linear-gradient(135deg, #FDEAE5, #F8D5CD);
-      border-color: #F1C1B6;
-      color: #D6725D;
-    }
-
-    .icon-chip--slate {
-      background: linear-gradient(135deg, #F2F4F7, #E7EBF1);
-      border-color: #D6DCE6;
-      color: #6B7280;
-    }
-
-    .dark .icon-chip {
-      border-color: #2B3441;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.30);
-    }
-
-    .dark .icon-chip--sky {
-      background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(14, 116, 144, 0.15));
-      border-color: #2B3954;
-      color: #8CB3FF;
-    }
-
-    .dark .icon-chip--mint {
-      background: linear-gradient(135deg, rgba(16, 163, 127, 0.22), rgba(52, 211, 153, 0.16));
-      border-color: #23443B;
-      color: #7BDCB5;
-    }
-
-    .dark .icon-chip--amber {
-      background: linear-gradient(135deg, rgba(209, 106, 58, 0.22), rgba(248, 176, 122, 0.16));
-      border-color: #463125;
-      color: #F3B18B;
-    }
-
-    .dark .icon-chip--rose {
-      background: linear-gradient(135deg, rgba(226, 87, 120, 0.22), rgba(244, 178, 199, 0.16));
-      border-color: #4A2C35;
-      color: #F5A6C9;
-    }
-
-    .dark .icon-chip--indigo {
-      background: linear-gradient(135deg, rgba(91, 92, 229, 0.22), rgba(165, 180, 252, 0.16));
-      border-color: #2F3554;
-      color: #A5B4FC;
-    }
-
-    .dark .icon-chip--copper {
-      background: linear-gradient(135deg, rgba(183, 121, 74, 0.22), rgba(227, 184, 142, 0.16));
-      border-color: #473326;
-      color: #E3B88E;
-    }
-
-    .dark .icon-chip--coral {
-      background: linear-gradient(135deg, rgba(214, 114, 93, 0.22), rgba(244, 178, 167, 0.16));
-      border-color: #4A2924;
-      color: #F4B2A7;
-    }
-
-    .dark .icon-chip--slate {
-      background: linear-gradient(135deg, rgba(100, 116, 139, 0.18), rgba(148, 163, 184, 0.12));
-      border-color: #323B48;
-      color: #C4CDD8;
-    }
-
-    /* Custom scrollbar */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
-    }
-
-    ::-webkit-scrollbar-track {
-      background: transparent;
-    }
-
-    ::-webkit-scrollbar-thumb {
-      background: var(--border-base);
-      border-radius: 3px;
-    }
-
-    ::-webkit-scrollbar-thumb:hover {
-      background: var(--border-hover);
-    }
-
-    /* Animations */
-    @keyframes soft-in {
-      from {
-        opacity: 0;
-        transform: translateY(8px) scale(0.98);
-        filter: blur(8px);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-        filter: blur(0);
-      }
-    }
-
-    @keyframes soft-in-right {
-      from {
-        opacity: 0;
-        transform: translateX(14px) scale(0.98);
-        filter: blur(8px);
-      }
-
-      to {
-        opacity: 1;
-        transform: translateX(0) scale(1);
-        filter: blur(0);
-      }
-    }
-
-    @keyframes soft-pop {
-      from {
-        opacity: 0;
-        transform: scale(0.96);
-        filter: blur(10px);
-      }
-
-      to {
-        opacity: 1;
-        transform: scale(1);
-        filter: blur(0);
-      }
-    }
-
-    @keyframes soft-fade {
-      from {
-        opacity: 0;
-        filter: blur(6px);
-      }
-
-      to {
-        opacity: 1;
-        filter: blur(0);
-      }
-    }
-
-    .animate-soft-in {
-      animation: soft-in 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
-    }
-
-    .animate-soft-pop {
-      animation: soft-pop 0.28s cubic-bezier(0.16, 1, 0.3, 1) both;
-    }
-
-    .animate-soft-fade {
-      animation: soft-fade 0.24s ease-out both;
-    }
-
-    .animate-slide-in-right,
-    .animate-soft-in-right {
-      animation: soft-in-right 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
-    }
-
-    .animate-soft-in,
-    .animate-soft-pop,
-    .animate-soft-fade,
-    .animate-slide-in-right,
-    .animate-soft-in-right {
-      will-change: transform, opacity, filter;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-
-      .animate-soft-in,
-      .animate-soft-pop,
-      .animate-soft-fade,
-      .animate-slide-in-right,
-      .animate-soft-in-right {
-        animation: none;
-      }
-    }
   </style>
 
 
