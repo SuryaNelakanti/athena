@@ -4,6 +4,11 @@ This file summarizes what is implemented in the current repo vs. the intended di
 
 ---
 
+## Live mock verification and run navigation
+
+- On Render, a guided request and a streamed Playground request both scored 1.00. Replaying the older version scored only its pinned example. A separate deliberate mismatch scored 0.00.
+- Switching runs clears the previous result link. Results show a loading state when a run completes, and Playgrounds waits for registry discovery before presenting models. The hosted Chrome regression checks reload and rerun links.
+
 ## Workspace and mock evaluation
 
 - The responsive sidebar links to registered routes. Ctrl/Cmd K opens page search. The project, theme, accent and sidebar preferences persist in this browser.

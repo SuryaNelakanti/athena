@@ -50,6 +50,22 @@ export function PlaygroundWorkspaceView({
   comparison,
   trace,
 }: PlaygroundWorkspaceViewProps) {
+  if (!sidebar.snapshot.hasModelRegistry && (workspaceDataLoading || workspaceDataError)) {
+    return (
+      <div className="flex h-full flex-col">
+        <PageHeader title="Playgrounds" />
+        <div className="p-6 text-sm text-text-muted">
+          {workspaceDataLoading ? <p role="status">Loading models and saved playgrounds…</p> : (
+            <div role="alert">
+              <p>{workspaceDataError}</p>
+              <Button className="mt-3" onClick={() => void onRetryWorkspace()}>Retry</Button>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="flex h-full flex-col">
       <PageHeader

@@ -148,6 +148,7 @@ export function useExperimentDetailData({
   useEffect(() => {
     if (!selectedVersion || !runsLoaded) return;
     if (!runs.length) {
+      if (!runId) return;
       setSearchParam('run', null, true);
       return;
     }
@@ -198,8 +199,10 @@ export function useExperimentDetailData({
     };
   }, [selectedRunId, selectedRunStatus, selectedVersionId]);
 
+  // A queued response must not count as the completed run's result set.
+  const resultKey = selectedRunId ? JSON.stringify([selectedRunId, selectedRunStatus]) : null;
   useEffect(() => {
-    if (!selectedRunId) {
+    if (!selectedRunId || !resultKey) {
       setRunResults(null);
       return;
     }
@@ -207,11 +210,11 @@ export function useExperimentDetailData({
     let active = true;
     api.getRunResults(selectedRunId)
       .then((items) => {
-        if (active) setRunResults({ selectionId: selectedRunId, items });
+        if (active) setRunResults({ selectionId: resultKey, items });
       })
       .catch((cause: unknown) => {
         if (active) {
-          setRunResults({ selectionId: selectedRunId, items: [] });
+          setRunResults({ selectionId: resultKey, items: [] });
           setError(getErrorMessage(cause, 'Failed to load results'));
         }
       });
@@ -219,7 +222,7 @@ export function useExperimentDetailData({
     return () => {
       active = false;
     };
-  }, [selectedRunId, selectedRunStatus]);
+  }, [selectedRunId, resultKey]);
 
   useEffect(() => {
     const datasetId = experiment?.dataset_id;
@@ -252,7 +255,7 @@ export function useExperimentDetailData({
   const datasetRowsSelectionId = experiment?.dataset_id && selectedVersion
     ? `${experiment.dataset_id}:${selectedVersion.dataset_version_pinned ?? 'latest'}`
     : null;
-  const results = runResults && runResults.selectionId === selectedRun?.id ? runResults.items : [];
+  const results = runResults && runResults.selectionId === resultKey ? runResults.items : [];
   const datasetRows = pinnedDatasetRows?.selectionId === datasetRowsSelectionId
     ? pinnedDatasetRows.items
     : [];
@@ -278,6 +281,7 @@ export function useExperimentDetailData({
     mainVersionId,
     models,
     results,
+    resultsLoading: Boolean(resultKey && runResults?.selectionId !== resultKey),
     runs,
     scorers,
     selectedRun,

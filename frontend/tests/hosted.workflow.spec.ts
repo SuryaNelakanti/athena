@@ -74,6 +74,18 @@ test.describe('local hosted workflow', () => {
       .toBeVisible({ timeout: 30_000 });
     await page.getByRole('button', { name: /Check the refund eligibility/ }).click({ timeout: 30_000 });
     await expect(page.getByText(expected, { exact: true })).toHaveCount(2);
+    await expect(page).toHaveURL(/result=rr_/);
+    const original = new URL(page.url());
+    await page.reload();
+    await expect(page.getByText(expected, { exact: true })).toHaveCount(2);
+    await page.getByRole('button', { name: 'Run Version' }).click();
+    await expect(page.getByRole('button', { name: /completed.*Avg 1\.00/i }))
+      .toHaveCount(2, { timeout: 30_000 });
+    expect(new URL(page.url()).searchParams.get('run')).not.toBe(original.searchParams.get('run'));
+    expect(new URL(page.url()).searchParams.has('result')).toBe(false);
+    await page.getByRole('button', { name: /Check the refund eligibility/ }).click();
+    await expect(page).toHaveURL(/result=rr_/);
+    expect(new URL(page.url()).searchParams.get('result')).not.toBe(original.searchParams.get('result'));
     await expect(page.getByText(/(?:exact_match|Exact Match): 1\.00/i)).toBeVisible();
   });
 });

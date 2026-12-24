@@ -42,7 +42,6 @@ const ExperimentDetail: React.FC = () => {
   const search = useSearch({ from: '/experiments/$experimentId' });
 
   const [showCreateVersion, setShowCreateVersion] = useState(false);
-  const [expandedResultId, setExpandedResultId] = useState<string | null>(null);
   const [resultsFilter, setResultsFilter] = useState<ExperimentResultFilter>('all');
   const [resultsSearch, setResultsSearch] = useState('');
 
@@ -53,7 +52,15 @@ const ExperimentDetail: React.FC = () => {
 
   const setParam = useCallback((key: 'version' | 'run' | 'result' | 'tab' | 'compare', value: string | null, replace: boolean = false) => {
     navigate({
-      search: (previous) => ({ ...previous, [key]: value || undefined }),
+      search: (previous) => {
+        const next = { ...previous, [key]: value || undefined };
+        if (key === 'version' && previous.version !== next.version && !replace) {
+          next.run = undefined;
+          next.result = undefined;
+        }
+        if (key === 'run' && previous.run !== next.run) next.result = undefined;
+        return next;
+      },
       replace,
     });
   }, [navigate]);
@@ -67,6 +74,7 @@ const ExperimentDetail: React.FC = () => {
     mainVersionId,
     models,
     results,
+    resultsLoading,
     runs,
     scorers,
     selectedRun,
@@ -95,9 +103,11 @@ const ExperimentDetail: React.FC = () => {
   });
 
   useEffect(() => {
-    if (!resultParam) return;
-    setExpandedResultId(resultParam);
-  }, [resultParam]);
+    if (resultParam && selectedRun?.status === 'completed' && !resultsLoading && !error &&
+        !results.some((item) => item.id === resultParam)) {
+      setParam('result', null, true);
+    }
+  }, [resultParam, selectedRun?.status, resultsLoading, results, error, setParam]);
 
   const versionConfig = selectedVersion?.config ?? EMPTY_VERSION_CONFIG;
 
@@ -153,11 +163,7 @@ const ExperimentDetail: React.FC = () => {
   }, [runs]);
 
   const toggleResult = (resultId: string) => {
-    setExpandedResultId((prev) => {
-      const next = prev === resultId ? null : resultId;
-      setParam('result', next);
-      return next;
-    });
+    setParam('result', resultParam === resultId ? null : resultId);
   };
 
   if (!experimentId) {
@@ -227,7 +233,10 @@ const ExperimentDetail: React.FC = () => {
               onChange={(tab) => setParam('tab', tab)}
             />
 
-            {tabParam === 'results' && (
+            {tabParam === 'results' && resultsLoading && (
+              <p role="status" className="p-4 text-sm text-text-muted">Loading run results…</p>
+            )}
+            {tabParam === 'results' && !resultsLoading && (
               <ExperimentResultsPanel
                 results={results}
                 datasetRows={datasetRows}
@@ -236,7 +245,7 @@ const ExperimentDetail: React.FC = () => {
                 scorerIndex={scorerIndex}
                 filter={resultsFilter}
                 search={resultsSearch}
-                expandedResultId={expandedResultId}
+                expandedResultId={resultParam ?? null}
                 onFilterChange={setResultsFilter}
                 onSearchChange={setResultsSearch}
                 onToggleResult={toggleResult}
